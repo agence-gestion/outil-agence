@@ -508,6 +508,36 @@ legend {
   font-weight: 500;
 }
 
+.content {
+  display: contents;
+}
+
+.banner {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  padding: 1rem var(--gutter);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* N'apparaît que si la connexion est lente. */
+.saving {
+  background: var(--tint);
+  animation: appear 0s 0.4s backwards;
+}
+
+.failed {
+  color: var(--red);
+  background: var(--red-tint);
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
 .chips,
 .cards,
 .segments {

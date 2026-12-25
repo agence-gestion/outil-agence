@@ -65,9 +65,8 @@ export function EditPlaceScreen() {
       title="Modifier le logement"
       initial={existing}
       back={back}
-      onSave={(home) => {
-        saveHome({ ...existing, ...home });
-        navigate(back, { replace: true });
+      onSave={async (home) => {
+        if (await saveHome({ ...existing, ...home })) navigate(back, { replace: true });
       }}
     />
   );

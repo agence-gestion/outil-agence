@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { createBrowserRouter, Link, Outlet, RouterProvider } from 'react-router';
+import { createBrowserRouter, Link, Outlet, RouterProvider, useLocation } from 'react-router';
+import { clearSaveError, useConnection, useSaving } from './data/agency.ts';
 import { usePreferences } from './data/preferences.ts';
 import { EarningsScreen } from './screens/earnings.tsx';
 import { HomeScreen } from './screens/home.tsx';
@@ -13,16 +14,35 @@ import { EditPlaceScreen, NewPlaceScreen, PlaceScreen } from './screens/places.t
 import { NewRentScreen, ReceiptScreen, ReminderScreen, VerifyRentScreen } from './screens/rent.tsx';
 import { RentsScreen } from './screens/rents.tsx';
 import { SettingsScreen } from './screens/settings.tsx';
+import { SignInScreen, UnreachableScreen } from './screens/sign-in.tsx';
 import { SpeakScreen } from './screens/speak.tsx';
 import { EditTenantScreen, NewTenantScreen } from './screens/tenant-form.tsx';
 import { Actions, Screen } from './ui/screen.tsx';
 
 function Layout() {
-  const { textSize } = usePreferences();
-  useEffect(() => {
-    document.documentElement.dataset.textSize = textSize;
-  }, [textSize]);
-  return <Outlet />;
+  const { isSaving, error } = useSaving();
+  const { key } = useLocation();
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: le message disparaît au changement d'écran.
+  useEffect(clearSaveError, [key]);
+
+  return (
+    <>
+      <div className="content" inert={isSaving}>
+        <Outlet />
+      </div>
+      {isSaving && (
+        <p className="banner saving" role="status">
+          Enregistrement…
+        </p>
+      )}
+      {error && (
+        <p className="banner failed" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
 }
 
 const ErrorScreen = () => (
@@ -71,4 +91,21 @@ const router = createBrowserRouter(
   { basename: import.meta.env.BASE_URL },
 );
 
-export const App = () => <RouterProvider router={router} />;
+export function App() {
+  const { textSize } = usePreferences();
+  const connection = useConnection();
+  useEffect(() => {
+    document.documentElement.dataset.textSize = textSize;
+  }, [textSize]);
+
+  if (connection === 'loading') {
+    return (
+      <p className="banner saving" role="status">
+        Chargement…
+      </p>
+    );
+  }
+  if (connection === 'signedOut') return <SignInScreen />;
+  if (connection === 'unreachable') return <UnreachableScreen />;
+  return <RouterProvider router={router} />;
+}

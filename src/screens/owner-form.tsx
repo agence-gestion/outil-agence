@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { saveHome, saveOwner, useAgency } from '../data/agency.ts';
+import { newId, saveOwner, useAgency } from '../data/agency.ts';
 import { plural } from '../domain/format.ts';
 import { mustFind } from '../domain/rents.ts';
 import { type Owner, PAY_METHODS } from '../domain/types.ts';
@@ -111,13 +111,12 @@ function useOwnerForm(initial: OwnerDraft) {
 
 export function NewOwnerScreen() {
   const { steps, owner } = useOwnerForm(EMPTY_OWNER);
-  const [homes, setHomes] = useState([EMPTY_HOME]);
+  const [ownerId] = useState(newId);
+  const [homes, setHomes] = useState(() => [{ ...EMPTY_HOME, id: newId(), ownerId }]);
   const [isSaved, setIsSaved] = useState(false);
 
-  function submit() {
-    const ownerId = saveOwner(owner);
-    for (const home of homes) saveHome({ ...home, ownerId });
-    setIsSaved(true);
+  async function submit() {
+    if (await saveOwner({ ...owner, id: ownerId }, homes)) setIsSaved(true);
   }
 
   if (isSaved) {
@@ -142,16 +141,15 @@ export function NewOwnerScreen() {
       <>
         {homes.map((home, index) => (
           <HomeFields
-            // biome-ignore lint/suspicious/noArrayIndexKey: liste ajoutée et retirée par la fin.
-            key={index}
+            key={home.id}
             value={home}
-            onChange={(changed) => setHomes(homes.with(index, changed))}
+            onChange={(changed) => setHomes(homes.with(index, { ...home, ...changed }))}
           />
         ))}
         <button
           type="button"
           className="text-button"
-          onClick={() => setHomes([...homes, EMPTY_HOME])}
+          onClick={() => setHomes([...homes, { ...EMPTY_HOME, id: newId(), ownerId }])}
         >
           <Icon name="plus" />
           Ajouter un autre logement
@@ -179,9 +177,8 @@ export function EditOwnerScreen() {
   const { steps, owner } = useOwnerForm(existing);
   const exit = `/proprietaires/${existing.id}`;
 
-  function submit() {
-    saveOwner({ ...owner, id: existing.id });
-    navigate(exit, { replace: true });
+  async function submit() {
+    if (await saveOwner({ ...owner, id: existing.id })) navigate(exit, { replace: true });
   }
 
   return <Wizard steps={steps} exit={exit} onDone={submit} />;

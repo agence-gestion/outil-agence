@@ -10,13 +10,14 @@
     "dev": "vite --open",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "site": "npm run build -- --base=/outil-agence/ --outDir=docs && node -e \"fs.copyFileSync('docs/index.html', 'docs/404.html')\"",
+    "site": "npm run build -- --mode=site --base=/outil-agence/ --outDir=docs && node -e \"fs.copyFileSync('docs/index.html', 'docs/404.html')\"",
     "check": "biome check . && tsc",
     "test": "vitest run --dir src",
     "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
+    "@supabase/supabase-js": "^2.121.0",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

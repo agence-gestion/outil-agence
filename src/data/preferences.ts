@@ -1,4 +1,4 @@
-import { createPersistentStore } from './persistent-store.ts';
+import { createPersistentStore } from './store.ts';
 
 export const TEXT_SIZES = { normal: 'Normal', large: 'Grand', larger: 'Très grand' } as const;
 export type TextSize = keyof typeof TEXT_SIZES;

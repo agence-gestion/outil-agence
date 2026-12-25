@@ -1,32 +1,37 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const CSP = [
-  "default-src 'self'",
-  "img-src 'self' data:",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-].join('; ');
+const contentSecurityPolicy = (supabaseUrl = '') =>
+  [
+    "default-src 'self'",
+    `connect-src 'self' ${supabaseUrl}`.trim(),
+    "img-src 'self' data:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ');
 
 /** Seulement dans la version finale : le serveur de développement a besoin de scripts en ligne. */
-const contentSecurityPolicy: Plugin = {
+const securityPlugin = (supabaseUrl?: string): Plugin => ({
   name: 'content-security-policy',
   apply: 'build',
   transformIndexHtml: () => [
     {
       tag: 'meta',
-      attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP },
+      attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content: contentSecurityPolicy(supabaseUrl),
+      },
       injectTo: 'head-prepend',
     },
   ],
-};
+});
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
-    contentSecurityPolicy,
+    securityPlugin(loadEnv(mode, import.meta.dirname).VITE_SUPABASE_URL),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
@@ -46,4 +51,4 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png}', '**/inter-latin-wght-*.woff2'] },
     }),
   ],
-});
+}));

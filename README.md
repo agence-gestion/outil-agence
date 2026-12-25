@@ -13,11 +13,19 @@ téléphone, avec de gros textes et une saisie à la voix.
 
 Pour voir la taille d'un téléphone dans Chrome : `F12`, puis `Ctrl + Maj + M`.
 
-## Version d'essai
+## Données
 
-Les noms et les montants sont inventés. Tout reste dans le navigateur, sans compte ni mot de passe :
-**ne pas entrer de vraies informations** avant le branchement de Supabase. Pour repartir de zéro :
-Réglages > Remettre les données d'exemple.
+- `npm run dev` ouvre l'outil avec des noms et des montants **inventés**, gardés dans le navigateur.
+  Pour repartir de zéro : Réglages > Remettre les données d'exemple.
+- Le site en ligne enregistre les vraies données dans **Supabase**, derrière une adresse e-mail et un
+  mot de passe. Il lui faut internet.
+
+L'adresse du projet Supabase et sa clé publique (`sb_publishable_…`) sont dans `.env.site`. Elles sont
+faites pour être visibles : ce sont les règles de la base (`supabase/migrations`) qui protègent les
+données. **La clé secrète (`sb_secret_…`) et le mot de passe ne vont jamais dans ce dossier.**
+
+Le compte se crée dans Supabase (Authentication > Users). Les inscriptions doivent rester fermées
+(Authentication > Sign In / Providers).
 
 La voix marche dans Chrome et Edge, avec internet. Le navigateur envoie le son à son service de
 reconnaissance (Google pour Chrome) ; l'outil n'enregistre aucun son.
@@ -36,21 +44,23 @@ git push
 
 ## Commandes
 
-| Commande        | Rôle                                                                             |
-| --------------- | -------------------------------------------------------------------------------- |
-| `npm run dev`   | Lancer l'outil pendant le développement                                          |
-| `npm run check` | Vérifier le style du code et les types                                           |
-| `npm test`      | Tester les calculs                                                               |
-| `npm run e2e`   | Tester les parcours (avant la première fois : `npx playwright install chromium`) |
-| `npm run build` | Créer la version finale dans `dist`                                              |
-| `npm run site`  | Créer la version pour GitHub Pages dans `docs`                                   |
+| Commande               | Rôle                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`          | Lancer l'outil pendant le développement                                          |
+| `npm run check`        | Vérifier le style du code et les types                                           |
+| `npm test`             | Tester les calculs                                                               |
+| `npm run e2e`          | Tester les parcours (avant la première fois : `npx playwright install chromium`) |
+| `npm run build`        | Créer la version finale dans `dist`                                              |
+| `npx supabase test db` | Tester les droits d'accès de la base (demande Docker)                            |
+| `npm run site`         | Créer la version pour GitHub Pages dans `docs`                                   |
 
 ## Organisation du code
 
 - `src/domain` : les règles (loyers, commissions, contrat, voix), sans affichage, testées.
-- `src/data` : lecture et enregistrement. Seul endroit à changer pour Supabase.
+- `src/data` : lecture et enregistrement, dans Supabase ou dans le navigateur.
 - `src/ui` : les éléments communs (boutons, champs, listes).
 - `src/screens` : les écrans.
+- `supabase` : les tables, les droits d'accès et leurs tests.
 - `e2e` : les parcours complets et l'accessibilité, dans un vrai navigateur.
 
 ## Règles de calcul

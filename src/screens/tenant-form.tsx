@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { saveTenant, useAgency } from '../data/agency.ts';
+import { newId, saveTenant, useAgency } from '../data/agency.ts';
 import { addMonths, formatMonthYear, today } from '../domain/dates.ts';
 import { formatMoney } from '../domain/format.ts';
 import { homeLabel } from '../domain/lease.ts';
@@ -124,18 +124,18 @@ function useTenantForm(initial: TenantDraft, currentHomeId?: string) {
 }
 
 export function NewTenantScreen() {
-  const { homes } = useAgency();
+  const { homes, tenants } = useAgency();
   const [params] = useSearchParams();
   const { steps, tenant, canSave } = useTenantForm(emptyTenant(params.get('logement') ?? ''));
-  const [savedId, setSavedId] = useState('');
+  const [tenantId] = useState(newId);
 
-  if (savedId) {
+  if (tenants.some(({ id }) => id === tenantId)) {
     return (
       <Done
         title="Locataire enregistré"
         detail={`${tenant.name}, ${homeLabel(mustFind(homes, tenant.homeId))}`}
       >
-        <Link className="button" to={`/contrats/nouveau?locataire=${savedId}`}>
+        <Link className="button" to={`/contrats/nouveau?locataire=${tenantId}`}>
           Faire son contrat
         </Link>
         <Link className="button secondary" to="/">
@@ -148,7 +148,7 @@ export function NewTenantScreen() {
     <Wizard
       steps={steps}
       exit="/proprietaires"
-      onDone={() => canSave && setSavedId(saveTenant(tenant))}
+      onDone={() => canSave && saveTenant({ ...tenant, id: tenantId })}
     />
   );
 }
@@ -163,9 +163,9 @@ export function EditTenantScreen() {
     <Wizard
       steps={steps}
       exit={`/logements/${existing.homeId}`}
-      onDone={() => {
-        saveTenant({ ...tenant, id: existing.id });
-        navigate(`/logements/${tenant.homeId}`, { replace: true });
+      onDone={async () => {
+        const isSaved = await saveTenant({ ...tenant, id: existing.id });
+        if (isSaved) navigate(`/logements/${tenant.homeId}`, { replace: true });
       }}
     />
   );

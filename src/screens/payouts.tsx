@@ -12,7 +12,8 @@ export function ConfirmPayoutScreen() {
   const data = useAgency();
   const [payoutId] = useState(newId);
   const owner = mustFind(data.owners, useParams().ownerId);
-  const { received, commission, forOwner } = totals(unsentPayments(data, owner.id));
+  const unsent = unsentPayments(data, owner.id);
+  const { received, commission, forOwner } = totals(unsent);
   const ownerPath = `/proprietaires/${owner.id}`;
 
   if (data.payouts.some(({ id }) => id === payoutId)) {
@@ -46,7 +47,7 @@ export function ConfirmPayoutScreen() {
         <button
           type="button"
           className="button"
-          onClick={() => recordPayout({ id: payoutId, ownerId: owner.id, sentOn: today() })}
+          onClick={() => recordPayout({ id: payoutId, ownerId: owner.id, sentOn: today() }, unsent)}
         >
           Oui, c’est fait
         </button>
