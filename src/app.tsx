@@ -36,36 +36,39 @@ const ErrorScreen = () => (
   </Screen>
 );
 
-const router = createBrowserRouter([
-  {
-    element: <Layout />,
-    errorElement: <ErrorScreen />,
-    children: [
-      { index: true, element: <HomeScreen /> },
-      { path: 'parler', element: <SpeakScreen /> },
-      { path: 'loyers', element: <RentsScreen /> },
-      { path: 'loyers/nouveau', element: <NewRentScreen /> },
-      { path: 'loyers/verifier', element: <VerifyRentScreen /> },
-      { path: 'loyers/recu/:receiptId', element: <ReceiptScreen /> },
-      { path: 'loyers/attendu/:tenantId/:month', element: <ReminderScreen /> },
-      { path: 'proprietaires', element: <OwnersScreen /> },
-      { path: 'proprietaires/nouveau', element: <NewOwnerScreen /> },
-      { path: 'proprietaires/:ownerId', element: <OwnerScreen /> },
-      { path: 'proprietaires/:ownerId/modifier', element: <EditOwnerScreen /> },
-      { path: 'proprietaires/:ownerId/envoyer', element: <ConfirmPayoutScreen /> },
-      { path: 'proprietaires/:ownerId/logement', element: <NewPlaceScreen /> },
-      { path: 'envois/:payoutId', element: <PayoutScreen /> },
-      { path: 'logements/:homeId', element: <PlaceScreen /> },
-      { path: 'logements/:homeId/modifier', element: <EditPlaceScreen /> },
-      { path: 'locataires/nouveau', element: <NewTenantScreen /> },
-      { path: 'locataires/:tenantId/modifier', element: <EditTenantScreen /> },
-      { path: 'argent', element: <EarningsScreen /> },
-      { path: 'reglages', element: <SettingsScreen /> },
-      { path: 'contrats', element: <LeasesScreen /> },
-      { path: 'contrats/nouveau', element: <NewLeaseScreen /> },
-      { path: 'contrats/:leaseId', element: <LeaseScreen /> },
-    ],
-  },
-]);
+const router = createBrowserRouter(
+  [
+    {
+      element: <Layout />,
+      errorElement: <ErrorScreen />,
+      children: [
+        { index: true, element: <HomeScreen /> },
+        { path: 'parler', element: <SpeakScreen /> },
+        { path: 'loyers', element: <RentsScreen /> },
+        { path: 'loyers/nouveau', element: <NewRentScreen /> },
+        { path: 'loyers/verifier', element: <VerifyRentScreen /> },
+        { path: 'loyers/recu/:receiptId', element: <ReceiptScreen /> },
+        { path: 'loyers/attendu/:tenantId/:month', element: <ReminderScreen /> },
+        { path: 'proprietaires', element: <OwnersScreen /> },
+        { path: 'proprietaires/nouveau', element: <NewOwnerScreen /> },
+        { path: 'proprietaires/:ownerId', element: <OwnerScreen /> },
+        { path: 'proprietaires/:ownerId/modifier', element: <EditOwnerScreen /> },
+        { path: 'proprietaires/:ownerId/envoyer', element: <ConfirmPayoutScreen /> },
+        { path: 'proprietaires/:ownerId/logement', element: <NewPlaceScreen /> },
+        { path: 'envois/:payoutId', element: <PayoutScreen /> },
+        { path: 'logements/:homeId', element: <PlaceScreen /> },
+        { path: 'logements/:homeId/modifier', element: <EditPlaceScreen /> },
+        { path: 'locataires/nouveau', element: <NewTenantScreen /> },
+        { path: 'locataires/:tenantId/modifier', element: <EditTenantScreen /> },
+        { path: 'argent', element: <EarningsScreen /> },
+        { path: 'reglages', element: <SettingsScreen /> },
+        { path: 'contrats', element: <LeasesScreen /> },
+        { path: 'contrats/nouveau', element: <NewLeaseScreen /> },
+        { path: 'contrats/:leaseId', element: <LeaseScreen /> },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL },
+);
 
 export const App = () => <RouterProvider router={router} />;

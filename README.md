@@ -22,6 +22,12 @@ Réglages > Remettre les données d'exemple.
 La voix marche dans Chrome et Edge, avec internet. Le navigateur envoie le son à son service de
 reconnaissance (Google pour Chrome) ; l'outil n'enregistre aucun son.
 
+## Mise en ligne
+
+À chaque `git push` sur `main`, GitHub vérifie le code, lance les tests de calcul et publie l'outil sur
+GitHub Pages (`.github/workflows/pages.yml`). Réglage à faire une fois dans le dépôt :
+**Settings > Pages > Source : GitHub Actions**.
+
 ## Commandes
 
 | Commande        | Rôle                                                                             |
