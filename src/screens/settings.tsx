@@ -1,5 +1,7 @@
-import { isSample, resetSample, signOut } from '../data/agency.ts';
+import { useState } from 'react';
+import { createBackup, isSample, resetSample, signOut } from '../data/agency.ts';
 import { setTextSize, TEXT_SIZES, type TextSize, usePreferences } from '../data/preferences.ts';
+import { download } from '../ui/download.ts';
 import { Choice } from '../ui/fields.tsx';
 import { Row, Section } from '../ui/lists.tsx';
 import { Screen } from '../ui/screen.tsx';
@@ -8,6 +10,38 @@ const SIZE_OPTIONS = (Object.keys(TEXT_SIZES) as TextSize[]).map((value) => ({
   value,
   label: TEXT_SIZES[value],
 }));
+
+function BackupSection() {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'failed'>('idle');
+
+  async function save() {
+    setStatus('loading');
+    try {
+      download(await createBackup());
+      setStatus('done');
+    } catch {
+      setStatus('failed');
+    }
+  }
+
+  return (
+    <Section title="Copie de mes données">
+      <p>
+        Une fois par semaine, gardez une copie de tout. Elle contient des informations privées :
+        rangez-la dans un endroit sûr.
+      </p>
+      <button type="button" className="text-button" onClick={save} disabled={status === 'loading'}>
+        Télécharger une copie
+      </button>
+      {status === 'done' && <p role="status">Copie prête, dans vos téléchargements.</p>}
+      {status === 'failed' && (
+        <p className="error" role="alert">
+          La copie n’a pas pu être faite. Vérifiez votre connexion internet, puis recommencez.
+        </p>
+      )}
+    </Section>
+  );
+}
 
 export function SettingsScreen() {
   const { textSize } = usePreferences();
@@ -36,6 +70,7 @@ export function SettingsScreen() {
           <Row to="/contrats" icon="document" title="Mes contrats" detail="Contrats de bail" />
         </ul>
       </Section>
+      <BackupSection />
       {isSample ? (
         <Section title="Version d’essai">
           <p>

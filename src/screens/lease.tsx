@@ -3,22 +3,13 @@ import { Link, useParams } from 'react-router';
 import { useAgency } from '../data/agency.ts';
 import { mustFind } from '../domain/rents.ts';
 import type { Lease } from '../domain/types.ts';
+import { download } from '../ui/download.ts';
 import { Done } from '../ui/screen.tsx';
 
 async function createFile(lease: Lease) {
   const { createLeasePdf } = await import('../domain/lease-pdf.ts');
   const bytes = await createLeasePdf(lease);
   return new File([bytes], `Contrat ${lease.tenant.name}.pdf`, { type: 'application/pdf' });
-}
-
-function download(file: File) {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  // Laisse au téléphone le temps de lire le fichier avant de libérer la mémoire.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 async function share(lease: Lease) {

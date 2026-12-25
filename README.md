@@ -27,6 +27,10 @@ données. **La clé secrète (`sb_secret_…`) et le mot de passe ne vont jamais
 Le compte se crée dans Supabase (Authentication > Users). Les inscriptions doivent rester fermées
 (Authentication > Sign In / Providers).
 
+Supabase gratuit ne fait pas de sauvegarde. Réglages > Télécharger une copie enregistre toutes les
+données dans un fichier `.json` : une fois par semaine, à ranger dans un endroit sûr, jamais dans ce
+dossier (le dépôt est public).
+
 La voix marche dans Chrome et Edge, avec internet. Le navigateur envoie le son à son service de
 reconnaissance (Google pour Chrome) ; l'outil n'enregistre aucun son.
 

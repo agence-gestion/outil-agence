@@ -51,6 +51,14 @@ export async function refresh() {
   }
 }
 
+/** Relit tout en ligne : un autre appareil a pu ajouter des loyers depuis l'ouverture. */
+export async function createBackup() {
+  const data = server ? await server.load() : store.get();
+  return new File([JSON.stringify(data, null, 2)], `Copie agence ${today()}.json`, {
+    type: 'application/json',
+  });
+}
+
 export function retry() {
   connection.update(() => 'loading');
   return refresh();
