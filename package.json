@@ -10,6 +10,7 @@
     "dev": "vite --open",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "site": "npm run build -- --base=/outil-agence/ --outDir=docs && node -e \"fs.copyFileSync('docs/index.html', 'docs/404.html')\"",
     "check": "biome check . && tsc",
     "test": "vitest run --dir src",
     "e2e": "playwright test"

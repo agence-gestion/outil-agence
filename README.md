@@ -24,9 +24,15 @@ reconnaissance (Google pour Chrome) ; l'outil n'enregistre aucun son.
 
 ## Mise en ligne
 
-À chaque `git push` sur `main`, GitHub vérifie le code, lance les tests de calcul et publie l'outil sur
-GitHub Pages (`.github/workflows/pages.yml`). Réglage à faire une fois dans le dépôt :
-**Settings > Pages > Source : GitHub Actions**.
+GitHub Pages publie le dossier `docs` de la branche `main` (Settings > Pages). Après un changement,
+`npm run site` recrée ce dossier. Ensuite, l'envoyer avec le reste du code :
+
+```
+npm run site
+git add .
+git commit -m "Ce qui a changé"
+git push
+```
 
 ## Commandes
 
@@ -37,6 +43,7 @@ GitHub Pages (`.github/workflows/pages.yml`). Réglage à faire une fois dans le
 | `npm test`      | Tester les calculs                                                               |
 | `npm run e2e`   | Tester les parcours (avant la première fois : `npx playwright install chromium`) |
 | `npm run build` | Créer la version finale dans `dist`                                              |
+| `npm run site`  | Créer la version pour GitHub Pages dans `docs`                                   |
 
 ## Organisation du code
 
