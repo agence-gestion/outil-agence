@@ -1,0 +1,53 @@
+# Outil agence
+
+Application web pour une agence immobilière : noter les loyers, savoir ce qui revient à chaque
+propriétaire, voir les commissions du mois et faire les contrats de bail. Pensée d'abord pour le
+téléphone, avec de gros textes et une saisie à la voix.
+
+## Lancer l'outil
+
+1. Installer [Node.js](https://nodejs.org), version LTS (22.12 ou plus).
+2. Ouvrir ce dossier dans VS Code, puis le terminal (menu **Terminal > Nouveau terminal**).
+3. La première fois : `npm install`
+4. Ensuite : `npm run dev`. L'outil s'ouvre dans le navigateur ; `Ctrl + C` l'arrête.
+
+Pour voir la taille d'un téléphone dans Chrome : `F12`, puis `Ctrl + Maj + M`.
+
+## Version d'essai
+
+Les noms et les montants sont inventés. Tout reste dans le navigateur, sans compte ni mot de passe :
+**ne pas entrer de vraies informations** avant le branchement de Supabase. Pour repartir de zéro :
+Réglages > Remettre les données d'exemple.
+
+La voix marche dans Chrome et Edge, avec internet. Le navigateur envoie le son à son service de
+reconnaissance (Google pour Chrome) ; l'outil n'enregistre aucun son.
+
+## Commandes
+
+| Commande        | Rôle                                                                             |
+| --------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`   | Lancer l'outil pendant le développement                                          |
+| `npm run check` | Vérifier le style du code et les types                                           |
+| `npm test`      | Tester les calculs                                                               |
+| `npm run e2e`   | Tester les parcours (avant la première fois : `npx playwright install chromium`) |
+| `npm run build` | Créer la version finale dans `dist`                                              |
+
+## Organisation du code
+
+- `src/domain` : les règles (loyers, commissions, contrat, voix), sans affichage, testées.
+- `src/data` : lecture et enregistrement. Seul endroit à changer pour Supabase.
+- `src/ui` : les éléments communs (boutons, champs, listes).
+- `src/screens` : les écrans.
+- `e2e` : les parcours complets et l'accessibilité, dans un vrai navigateur.
+
+## Règles de calcul
+
+- La commission suit le taux du propriétaire, sur le loyer sans les charges. Elle est figée quand
+  le loyer est noté : changer le taux ne modifie pas le passé.
+- Un versement solde d'abord le mois le plus ancien.
+- « À reverser » compte les loyers reçus, moins la commission, pas encore envoyés.
+
+## À confirmer avant de signer un vrai contrat
+
+Le texte du bail est provisoire. La durée de 3 ans, le préavis de 6 mois, la caution de 2 mois et les
+frais d'un demi-mois viennent de recherches sur le droit sénégalais, pas d'un juriste.
