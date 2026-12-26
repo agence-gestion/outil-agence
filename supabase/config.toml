@@ -1,0 +1,17 @@
+# Réglages de la copie locale (`npx supabase start`). Le projet en ligne se règle dans son tableau de bord.
+project_id = "outil-agence"
+
+[auth]
+site_url = "http://localhost:4173/outil-agence"
+enable_signup = false
+
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/autoriser"
+allow_dynamic_registration = true
+
+# La fonction contrôle elle-même la connexion : Claude doit d'abord pouvoir demander où se connecter.
+[functions.agence]
+verify_jwt = false
+entrypoint = "./functions/agence/index.ts"
+import_map = "./functions/agence/deno.json"

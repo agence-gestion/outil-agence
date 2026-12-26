@@ -1,7 +1,7 @@
 -- Lancer avec `npx supabase test db` : chaque compte ne voit et ne change que ses données.
 begin;
 create extension if not exists pgtap with schema public;
-select plan(18);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000000', 'a@exemple.sn'),
@@ -49,6 +49,20 @@ delete from public.payments;
 select is((select count(*)::int from public.payments), 1, 'un loyer reversé ne s’annule pas');
 delete from public.payouts;
 select is((select payout_id from public.payments), null, 'annuler l’envoi remet le loyer à reverser');
+
+-- Claude, avec l'accès du compte A : il lit tout, il n'écrit rien.
+select set_config('request.jwt.claims',
+  '{"sub": "aaaaaaaa-0000-0000-0000-000000000000", "client_id": "claude"}', true);
+select is(
+  (select count(*)::int from public.owners) + (select count(*)::int from public.payments),
+  2, 'une autre application autorisée lit les données');
+select throws_ok($$insert into public.owners (id, name, phone, id_number, address, pay_method, pay_account, rate, payout_day) values (gen_random_uuid(), 'X', '', '', '', 'Wave', '', 10, 15)$$, '42501', null, 'mais n’ajoute rien');
+select throws_ok($$select public.record_payout(gen_random_uuid(), '00000000-0000-0000-0000-000000000001', '2026-12-15', array['10000000-0000-0000-0000-000000000001'::uuid])$$, '42501', null, 'ne note pas d’envoi');
+update public.owners set rate = 50;
+delete from public.payments;
+select pg_temp.sign_in('aaaaaaaa-0000-0000-0000-000000000000');
+select is((select rate from public.owners), 10.00, 'ne change rien');
+select is((select count(*)::int from public.payments), 1, 'et n’efface rien');
 
 -- Compte B : il ne voit rien de A et ne peut rien y accrocher.
 select pg_temp.sign_in('bbbbbbbb-0000-0000-0000-000000000000');

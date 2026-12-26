@@ -82,6 +82,8 @@ if (server) {
 
 export const signIn = server?.signIn;
 export const signOut = server?.signOut;
+export const accessRequest = server?.accessRequest;
+export const answerAccess = server?.answerAccess;
 
 export const clearSaveError = () => {
   if (saving.get().error) saving.update((current) => ({ ...current, error: '' }));

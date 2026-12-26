@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createBrowserRouter, Link, Outlet, RouterProvider, useLocation } from 'react-router';
 import { clearSaveError, useConnection, useSaving } from './data/agency.ts';
 import { usePreferences } from './data/preferences.ts';
+import { AccessScreen } from './screens/access.tsx';
 import { EarningsScreen } from './screens/earnings.tsx';
 import { HomeScreen } from './screens/home.tsx';
 import { LeaseScreen } from './screens/lease.tsx';
@@ -82,6 +83,7 @@ const router = createBrowserRouter(
         { path: 'locataires/:tenantId/modifier', element: <EditTenantScreen /> },
         { path: 'argent', element: <EarningsScreen /> },
         { path: 'reglages', element: <SettingsScreen /> },
+        { path: 'autoriser', element: <AccessScreen /> },
         { path: 'contrats', element: <LeasesScreen /> },
         { path: 'contrats/nouveau', element: <NewLeaseScreen /> },
         { path: 'contrats/:leaseId', element: <LeaseScreen /> },

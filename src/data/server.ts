@@ -1,8 +1,7 @@
 import { createClient, type PostgrestError } from '@supabase/supabase-js';
 import type { AgencyData, Payment, Payout } from '../domain/types.ts';
+import { readAll, renameKeys } from './read.ts';
 
-/** Moins que la limite de Supabase (1000 lignes) : au-delà, il couperait la liste sans prévenir. */
-const PAGE_SIZE = 500;
 const TIMEOUT_MS = 10_000;
 
 /** Codes renvoyés quand un autre appareil a changé les mêmes informations. */
@@ -10,15 +9,7 @@ const CONFLICT_CODES = ['PT409', '23505'];
 
 export class ConflictError extends Error {}
 
-type Row = Record<string, unknown>;
-type Table = keyof AgencyData;
-
 const toSnake = (key: string) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-const toCamel = (key: string) => key.replace(/_(.)/g, (_, letter: string) => letter.toUpperCase());
-
-/** La base écrit `owner_id`, le code `ownerId`. */
-const renameKeys = (row: object, rename: (key: string) => string): Row =>
-  Object.fromEntries(Object.entries(row).map(([key, value]) => [rename(key), value]));
 
 function check({ error }: { error: PostgrestError | null }) {
   if (!error) return;
@@ -33,37 +24,17 @@ function connect(url: string, key: string) {
     },
   });
 
-  async function readAll<K extends Table>(table: K): Promise<AgencyData[K]> {
-    const rows: Row[] = [];
-    let page: Row[];
-    do {
-      const from = rows.length;
-      const result = await client
-        .from(table)
-        .select()
-        .order('id')
-        .range(from, from + PAGE_SIZE - 1);
-      check(result);
-      page = result.data ?? [];
-      rows.push(...page);
-    } while (page.length === PAGE_SIZE);
-    // Les colonnes de la base et les types du code portent les mêmes noms, contrôlés à l'écriture.
-    return rows.map(({ account_id, ...row }) =>
-      renameKeys(row, toCamel),
-    ) as unknown as AgencyData[K];
-  }
-
   const toRows = (items: object[]) => items.map((item) => renameKeys(item, toSnake));
 
   return {
     async load(): Promise<AgencyData> {
       const [owners, homes, tenants, payments, payouts, leases] = await Promise.all([
-        readAll('owners'),
-        readAll('homes'),
-        readAll('tenants'),
-        readAll('payments'),
-        readAll('payouts'),
-        readAll('leases'),
+        readAll(client, 'owners'),
+        readAll(client, 'homes'),
+        readAll(client, 'tenants'),
+        readAll(client, 'payments'),
+        readAll(client, 'payouts'),
+        readAll(client, 'leases'),
       ]);
       return { owners, homes, tenants, payments, payouts, leases };
     },
@@ -111,6 +82,22 @@ function connect(url: string, key: string) {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (!error) return 'ok';
       return error.code === 'invalid_credentials' ? 'refused' : 'unreachable';
+    },
+
+    /** Demande d'accès d'une autre application, ou adresse de retour si elle est déjà acceptée. */
+    async accessRequest(id: string) {
+      const { data, error } = await client.auth.oauth.getAuthorizationDetails(id);
+      if (error) throw error;
+      return data;
+    },
+
+    async answerAccess(id: string, isAllowed: boolean) {
+      const options = { skipBrowserRedirect: true };
+      const { data, error } = isAllowed
+        ? await client.auth.oauth.approveAuthorization(id, options)
+        : await client.auth.oauth.denyAuthorization(id, options);
+      if (error) throw error;
+      return data.redirect_url;
     },
 
     signOut: () => client.auth.signOut({ scope: 'local' }),

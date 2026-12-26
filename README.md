@@ -34,6 +34,21 @@ dossier (le dépôt est public).
 La voix marche dans Chrome et Edge, avec internet. Le navigateur envoie le son à son service de
 reconnaissance (Google pour Chrome) ; l'outil n'enregistre aucun son.
 
+## Connecteur Claude
+
+`supabase/functions/agence` laisse Claude lire trois choses, sans rien pouvoir changer : les loyers pas
+encore payés, l'argent à reverser et les gains de l'agence. Claude ne reçoit ni téléphone ni pièce
+d'identité.
+
+- Adresse à donner à Claude : `https://nsloafmvocelqhpftmpz.supabase.co/functions/v1/agence`
+- Connexion : le compte de l'agence, puis l'écran « Laisser Claude lire vos chiffres ? » (`/autoriser`),
+  qui refuse toute autre application que Claude.
+- La base refuse toute écriture faite avec cet accès (`supabase/migrations`).
+- Réglages Supabase : Authentication > URL Configuration, Site URL
+  `https://poule009.github.io/outil-agence` ; Authentication > OAuth Server, activé, chemin
+  `/autoriser`, inscription automatique des applications (dynamic registration) activée.
+- Après un changement du code : `npx supabase functions deploy agence`.
+
 ## Mise en ligne
 
 GitHub Pages publie le dossier `docs` de la branche `main` (Settings > Pages). Après un changement,
@@ -64,7 +79,7 @@ git push
 - `src/data` : lecture et enregistrement, dans Supabase ou dans le navigateur.
 - `src/ui` : les éléments communs (boutons, champs, listes).
 - `src/screens` : les écrans.
-- `supabase` : les tables, les droits d'accès et leurs tests.
+- `supabase` : les tables, les droits d'accès et leurs tests, le connecteur Claude.
 - `e2e` : les parcours complets et l'accessibilité, dans un vrai navigateur.
 
 ## Règles de calcul
